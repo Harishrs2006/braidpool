@@ -1,6 +1,7 @@
 use crate::block_template;
 use futures::StreamExt;
 use tokio::sync::mpsc::Sender;
+use std::time::Duration;
 
 pub async fn zmq_hashblock_listener(
     zmq_url: String,
@@ -23,7 +24,10 @@ pub async fn zmq_hashblock_listener(
                     _ => {}
                 };
             }
-            Err(err) => return Err(err),
+            Err(err) => {
+                log::error!("ZMQ subscription error: {}. Retrying in 1s...", err);
+                tokio::time::sleep(Duration::from_secs(1)).await;
+            }
         }
     }
 
